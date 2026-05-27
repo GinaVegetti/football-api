@@ -1,6 +1,6 @@
 // src/app/services/player.ts
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Player {
@@ -25,6 +25,14 @@ export class PlayerService {
   constructor(private http: HttpClient) {}
 
   getPlayer(id: number): Observable<Player> {
-    return this.http.get<Player>(`${this.baseUrl}/${id}`);
+    const token = localStorage.getItem('token');
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`,
+    });
+
+    return this.http.get<Player>(`${this.baseUrl}/${id}`, {
+      headers,
+    });
   }
 }
