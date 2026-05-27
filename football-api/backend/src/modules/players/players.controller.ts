@@ -1,3 +1,5 @@
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {
   Controller,
   Get,
@@ -13,7 +15,7 @@ import { PlayerDto } from './dto/player.dto';
 @Controller('api/players')
 export class PlayersController {
   constructor(private readonly playersService: PlayersService) {}
-
+@UseGuards(JwtAuthGuard)
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getPlayerById(
