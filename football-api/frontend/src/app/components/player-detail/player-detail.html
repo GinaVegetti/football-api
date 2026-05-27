@@ -1,0 +1,50 @@
+<app-navbar></app-navbar>
+<div class="detail-page">
+  <button class="back-button" (click)="goBack()">
+    ← Volver
+  </button>
+
+  <div class="detail-card" *ngIf="player">
+    <div class="rating">
+      {{ player.rating }}
+    </div>
+
+    <h1>{{ player.name }}</h1>
+
+    <p class="subtitle">
+      {{ player.club }}
+    </p>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <span>Posición</span>
+        <strong>{{ player.position }}</strong>
+      </div>
+
+      <div class="info-box">
+        <span>Nacionalidad</span>
+        <strong>{{ player.nationality }}</strong>
+      </div>
+
+      <div class="info-box">
+        <span>Velocidad</span>
+        <strong>{{ player.speed }}</strong>
+      </div>
+
+      <div class="info-box">
+        <span>Tiro</span>
+        <strong>{{ player.shooting }}</strong>
+      </div>
+
+      <div class="info-box">
+        <span>Regate</span>
+        <strong>{{ player.dribbling }}</strong>
+      </div>
+
+      <div class="info-box">
+        <span>Pase</span>
+        <strong>{{ player.passing }}</strong>
+      </div>
+    </div>
+  </div>
+</div>

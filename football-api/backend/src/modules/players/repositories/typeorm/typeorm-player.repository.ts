@@ -26,6 +26,15 @@ export class TypeOrmPlayerRepository implements IPlayerRepository {
     return playerList.map((x) => this.mapToEntity(x));
   }
 
+  async findByName(name: string): Promise<Player[]> {
+    const players = await this.findAll();
+    const normalizedName = name.toLowerCase();
+
+    return players.filter((player) =>
+      player.name.toLowerCase().includes(normalizedName),
+    );
+  }
+
   async findOneById(id: number): Promise<Player | undefined> {
     const dto = await this.playerRepository.findOne({ where: { id } });
 
@@ -42,7 +51,8 @@ export class TypeOrmPlayerRepository implements IPlayerRepository {
     player.id = playerDto.id;
     player.name = playerDto.longName;
     player.club = playerDto.clubName || 'Unknown Club';
-    player.position = playerDto.playerPositions?.split(',')[0].trim() ?? 'Unknown';
+    player.position =
+      playerDto.playerPositions?.split(',')[0].trim() ?? 'Unknown';
     player.nationality = playerDto.nationalityName || 'Unknown Nationality';
     player.rating = playerDto.overall;
     player.speed = playerDto.pace ?? 0;

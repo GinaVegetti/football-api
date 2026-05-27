@@ -1,6 +1,5 @@
-// src/app/services/player.ts
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Player {
@@ -24,15 +23,19 @@ export class PlayerService {
 
   constructor(private http: HttpClient) {}
 
+  getPlayers(page = 1, limit = 10): Observable<Player[]> {
+    return this.http.get<Player[]>(
+      `${this.baseUrl}?page=${page}&limit=${limit}`,
+    );
+  }
+
   getPlayer(id: number): Observable<Player> {
-    const token = localStorage.getItem('token');
+    return this.http.get<Player>(`${this.baseUrl}/${id}`);
+  }
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-
-    return this.http.get<Player>(`${this.baseUrl}/${id}`, {
-      headers,
-    });
+  searchPlayers(name: string): Observable<Player[]> {
+    return this.http.get<Player[]>(
+      `${this.baseUrl}/search/by-name?name=${name}`,
+    );
   }
 }

@@ -33,6 +33,16 @@ export class PlayersController {
     return players.map((player) => new PlayerDto(player));
   }
 
+  @Get('search/by-name')
+  @HttpCode(HttpStatus.OK)
+  async searchPlayers(
+    @Query('name') name: string,
+  ): Promise<PlayerDto[]> {
+    const players = await this.playersService.searchPlayers(name);
+
+    return players.map((player) => new PlayerDto(player));
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getPlayerById(

@@ -1,15 +1,47 @@
-<!-- src/app/components/player/player.html -->
-<div class="player-container">
-  <h1>Detalles del Jugador</h1>
-  <p>Selecciona un jugador para ver sus detalles.</p>
-<div *ngIf="player; else noPlayer">
-  <h2>{{ player.name }}</h2>
-  <p>Club: {{ player.club }}</p>
-  <p>Posición: {{ player.position }}</p>
-  <p>Nacionalidad: {{ player.nationality }}</p>
-  <p>Rating: {{ player.rating }}</p>
-</div>
+<app-navbar></app-navbar>
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Football Players</h1>
+      <p>Buscá jugadores por nombre y revisá sus datos principales.</p>
+    </div>
+  </div>
 
-<ng-template #noPlayer>
-  <p>{{ errorMessage || 'Cargando jugador...' }}</p>
-</ng-template>
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Buscar jugador por nombre"
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="searchPlayers()"
+    />
+
+    <button (click)="searchPlayers()">Buscar</button>
+    <button class="secondary" (click)="clearSearch()">Limpiar</button>
+  </div>
+
+  <div class="grid">
+    <div
+      class="player-card"
+      *ngFor="let player of players"
+      (click)="viewPlayer(player.id)"
+    >
+      <div class="rating">{{ player.rating }}</div>
+
+      <div class="info">
+        <h2>{{ player.name }}</h2>
+        <p>{{ player.club }}</p>
+      </div>
+
+      <div class="badges">
+        <span>{{ player.position }}</span>
+        <span>{{ player.nationality }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pagination">
+    <button (click)="previousPage()">Anterior</button>
+    <span>Página {{ currentPage }}</span>
+    <button (click)="nextPage()">Siguiente</button>
+  </div>
+</div>
