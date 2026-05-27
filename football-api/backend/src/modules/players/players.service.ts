@@ -12,4 +12,8 @@ export class PlayersService {
   getPlayerById(id: number): Promise<Player | undefined> {
     return this.playerRepository.findOneById(id);
   }
+  getPlayers(page = 1, limit = 10): Promise<Player[]> {
+  const offset = (page - 1) * limit;
+  return this.playerRepository.findPaginated(limit, offset);
+}
 }

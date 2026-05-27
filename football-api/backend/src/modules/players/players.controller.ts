@@ -1,5 +1,3 @@
-import { UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {
   Controller,
   Get,
@@ -8,21 +6,40 @@ import {
   NotFoundException,
   Param,
   ParseIntPipe,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
+
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PlayersService } from './players.service';
 import { PlayerDto } from './dto/player.dto';
 
 @Controller('api/players')
+@UseGuards(JwtAuthGuard)
 export class PlayersController {
   constructor(private readonly playersService: PlayersService) {}
-@UseGuards(JwtAuthGuard)
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async getPlayers(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+  ): Promise<PlayerDto[]> {
+    const players = await this.playersService.getPlayers(
+      Number(page),
+      Number(limit),
+    );
+
+    return players.map((player) => new PlayerDto(player));
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getPlayerById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<PlayerDto | undefined> {
     const player = await this.playersService.getPlayerById(id);
-    console.log(`Fetching player  ${player}`);
+
     if (!player) {
       throw new NotFoundException(`Player with ID ${id} not found.`);
     }

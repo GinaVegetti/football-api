@@ -43,4 +43,12 @@ export class SequelizePlayerRepository implements IPlayerRepository {
 
     return player;
   }
+async findPaginated(limit: number, offset: number): Promise<Player[]> {
+  const playerList = await this.playerModel.findAll({
+    limit,
+    offset,
+  });
+
+  return playerList.map((x) => this.mapToEntity(x));
+}
 }

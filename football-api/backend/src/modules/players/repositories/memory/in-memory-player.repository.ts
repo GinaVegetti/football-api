@@ -8,7 +8,18 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
     return Promise.resolve([...this.players]);
   }
 
+  async findPaginated(
+    limit: number,
+    offset: number,
+  ): Promise<Player[]> {
+    return Promise.resolve(
+      this.players.slice(offset, offset + limit),
+    );
+  }
+
   async findOneById(id: number): Promise<Player | undefined> {
-    return Promise.resolve(this.players.find((p) => p.id === id));
+    return Promise.resolve(
+      this.players.find((p) => p.id === id),
+    );
   }
 }
