@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -6,6 +7,8 @@ import {
   NotFoundException,
   Param,
   ParseIntPipe,
+  Patch,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -13,6 +16,8 @@ import {
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PlayersService } from './players.service';
 import { PlayerDto } from './dto/player.dto';
+import { CreatePlayerDto } from './dto/create-player.dto';
+import { UpdatePlayerDto } from './dto/update-player.dto';
 
 @Controller('api/players')
 @UseGuards(JwtAuthGuard)
@@ -33,11 +38,21 @@ export class PlayersController {
     return players.map((player) => new PlayerDto(player));
   }
 
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async createPlayer(@Body() createPlayerDto: CreatePlayerDto) {
+    return this.playersService.createPlayer(createPlayerDto);
+  }
+
+  @Post('female')
+  @HttpCode(HttpStatus.CREATED)
+  async createFemalePlayer(@Body() createPlayerDto: CreatePlayerDto) {
+    return this.playersService.createFemalePlayer(createPlayerDto);
+  }
+
   @Get('search/by-name')
   @HttpCode(HttpStatus.OK)
-  async searchPlayers(
-    @Query('name') name: string,
-  ): Promise<PlayerDto[]> {
+  async searchPlayers(@Query('name') name: string): Promise<PlayerDto[]> {
     const players = await this.playersService.searchPlayers(name);
 
     return players.map((player) => new PlayerDto(player));
@@ -49,17 +64,21 @@ export class PlayersController {
     @Query('page') page = '1',
     @Query('limit') limit = '10',
   ) {
-    return this.playersService.findFemalePlayers(
-      Number(page),
-      Number(limit),
-    );
+    return this.playersService.findFemalePlayers(Number(page), Number(limit));
+  }
+
+  @Patch('female/:id')
+  @HttpCode(HttpStatus.OK)
+  async updateFemalePlayer(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updatePlayerDto: UpdatePlayerDto,
+  ) {
+    return this.playersService.updateFemalePlayer(id, updatePlayerDto);
   }
 
   @Get('female/:id')
   @HttpCode(HttpStatus.OK)
-  async getFemalePlayerById(
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async getFemalePlayerById(@Param('id', ParseIntPipe) id: number) {
     const player = await this.playersService.getFemalePlayerById(id);
 
     if (!player) {
@@ -67,6 +86,15 @@ export class PlayersController {
     }
 
     return player;
+  }
+
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  async updatePlayer(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updatePlayerDto: UpdatePlayerDto,
+  ) {
+    return this.playersService.updatePlayer(id, updatePlayerDto);
   }
 
   @Get(':id')

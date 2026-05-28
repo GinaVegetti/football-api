@@ -52,4 +52,17 @@ export class PlayerDetailComponent implements OnInit {
   goBack(): void {
     this.router.navigate(['/players']);
   }
+
+  editPlayer(): void {
+    if (!this.player) {
+      return;
+    }
+
+    if (this.isFemalePlayer) {
+      this.router.navigate(['/players/female', this.player.id, 'edit']);
+      return;
+    }
+
+    this.router.navigate(['/players', this.player.id, 'edit']);
+  }
 }

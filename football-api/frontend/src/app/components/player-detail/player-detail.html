@@ -5,6 +5,14 @@
     ← Volver
   </button>
 
+  <button
+    class="back-button"
+    *ngIf="player"
+    (click)="editPlayer()"
+  >
+    Editar jugador
+  </button>
+
   <div class="detail-card" *ngIf="player">
     <div class="rating">
       {{ player.rating }}

@@ -15,6 +15,18 @@ export interface Player {
   passing: number;
 }
 
+export interface UpdatePlayer {
+  name?: string;
+  club?: string;
+  position?: string;
+  nationality?: string;
+  rating?: number;
+  speed?: number;
+  shooting?: number;
+  dribbling?: number;
+  passing?: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -41,6 +53,14 @@ export class PlayerService {
 
   getFemalePlayer(id: number): Observable<Player> {
     return this.http.get<Player>(`${this.baseUrl}/female/${id}`);
+  }
+
+  updatePlayer(id: number, player: UpdatePlayer): Observable<Player> {
+    return this.http.patch<Player>(`${this.baseUrl}/${id}`, player);
+  }
+
+  updateFemalePlayer(id: number, player: UpdatePlayer): Observable<Player> {
+    return this.http.patch<Player>(`${this.baseUrl}/female/${id}`, player);
   }
 
   searchPlayers(name: string): Observable<Player[]> {

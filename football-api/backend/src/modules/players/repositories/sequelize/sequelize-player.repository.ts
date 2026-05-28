@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
+
 import { PlayerModel } from './player.model';
 import { IPlayerRepository } from '../../interfaces/player-repository.interface';
 import { Player } from '../../entities/player.entity';
@@ -49,19 +50,53 @@ export class SequelizePlayerRepository implements IPlayerRepository {
     return this.mapToEntity(model);
   }
 
+  private fixEncoding(value?: string): string {
+    if (!value) {
+      return '';
+    }
+
+    let fixed = value;
+
+    try {
+      fixed = Buffer.from(value, 'latin1').toString('utf8');
+    } catch {
+      fixed = value;
+    }
+
+    fixed = fixed
+      .replace(/Zlatan Ibrahimovi.*/g, 'Zlatan Ibrahimović')
+      .replace(/Ibrahimovi.*/g, 'Ibrahimović')
+
+      // Corrige variantes rotas de Mesut Özil.
+      .replace(/Mesut\s*.zil/g, 'Mesut Özil')
+      .replace(/Mesut\s+zil/g, 'Mesut Özil')
+      .replace(/Mesut[\s\S]{1,3}zil/g, 'Mesut Özil')
+      .replace(/Ȍzil/g, 'Özil')
+
+      // Limpieza general de caracteres dañados.
+      .replace(/�‡/g, 'ć')
+      .replace(/�/g, '')
+      .replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
+
+    return fixed;
+  }
+
   private mapToEntity(model: PlayerModel): Player {
     const player = new Player();
 
     player.id = model.id;
-    player.name = model.longName;
-    player.club = model.clubName || 'Unknown Club';
+    player.name = this.fixEncoding(model.longName);
+    player.club = this.fixEncoding(model.clubName || 'Unknown Club');
     player.position = model.playerPositions?.split(',')[0].trim() ?? 'Unknown';
-    player.nationality = model.nationalityName || 'Unknown Nationality';
-    player.rating = model.overall;
-    player.speed = model.pace ?? 0;
-    player.shooting = model.shooting ?? 0;
-    player.dribbling = model.dribbling ?? 0;
-    player.passing = model.passing ?? 0;
+    player.nationality = this.fixEncoding(
+      model.nationalityName || 'Unknown Nationality',
+    );
+
+    player.rating = model.getDataValue('overall') ?? 0;
+    player.speed = model.getDataValue('pace') ?? 0;
+    player.shooting = model.getDataValue('shooting') ?? 0;
+    player.dribbling = model.getDataValue('dribbling') ?? 0;
+    player.passing = model.getDataValue('passing') ?? 0;
 
     return player;
   }
