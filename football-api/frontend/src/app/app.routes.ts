@@ -17,6 +17,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'players/female/:id',
+    component: PlayerDetailComponent,
+    canActivate: [authGuard],
+  },
+  {
     path: 'players/:id',
     component: PlayerDetailComponent,
     canActivate: [authGuard],

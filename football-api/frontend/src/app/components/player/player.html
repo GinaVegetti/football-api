@@ -1,47 +1,82 @@
 <app-navbar></app-navbar>
+
 <div class="page">
   <div class="header">
     <div>
       <h1>Football Players</h1>
-      <p>Buscá jugadores por nombre y revisá sus datos principales.</p>
+      <p>Seleccioná un dataset para consultar jugadores masculinos o femeninos.</p>
     </div>
   </div>
 
-  <div class="search-box">
-    <input
-      type="text"
-      placeholder="Buscar jugador por nombre"
-      [(ngModel)]="searchTerm"
-      (keyup.enter)="searchPlayers()"
-    />
+  <div *ngIf="!selectedGender" class="gender-selection">
+    <div class="gender-card" (click)="selectGender('male')">
+      <h2>Jugadores masculinos</h2>
+      <p>Explorar base FIFA masculina.</p>
+    </div>
 
-    <button (click)="searchPlayers()">Buscar</button>
-    <button class="secondary" (click)="clearSearch()">Limpiar</button>
-  </div>
-
-  <div class="grid">
-    <div
-      class="player-card"
-      *ngFor="let player of players"
-      (click)="viewPlayer(player.id)"
-    >
-      <div class="rating">{{ player.rating }}</div>
-
-      <div class="info">
-        <h2>{{ player.name }}</h2>
-        <p>{{ player.club }}</p>
-      </div>
-
-      <div class="badges">
-        <span>{{ player.position }}</span>
-        <span>{{ player.nationality }}</span>
-      </div>
+    <div class="gender-card" (click)="selectGender('female')">
+      <h2>Jugadoras femeninas</h2>
+      <p>Explorar base FIFA femenina.</p>
     </div>
   </div>
 
-  <div class="pagination">
-    <button (click)="previousPage()">Anterior</button>
-    <span>Página {{ currentPage }}</span>
-    <button (click)="nextPage()">Siguiente</button>
+  <div *ngIf="selectedGender">
+    <button class="secondary back-dataset" (click)="backToGenderSelection()">
+      Cambiar dataset
+    </button>
+
+    <h2 class="dataset-title">
+      {{
+        selectedGender === 'male'
+          ? 'Jugadores masculinos'
+          : 'Jugadoras femeninas'
+      }}
+    </h2>
+
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Buscar jugador por nombre"
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="searchPlayers()"
+      />
+
+      <button (click)="searchPlayers()">Buscar</button>
+      <button class="secondary" (click)="clearSearch()">Limpiar</button>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      Cargando jugadores...
+    </div>
+
+    <div *ngIf="!loading && players.length === 0" class="empty">
+      No se encontraron jugadores.
+    </div>
+
+    <div class="grid" *ngIf="!loading && players.length > 0">
+      <div
+  class="player-card"
+  *ngFor="let player of players"
+  (click)="viewPlayer(player.id)"
+>
+        <div class="rating">{{ player.rating }}</div>
+
+        <div class="info">
+          <h2>{{ player.name }}</h2>
+          <p>{{ player.club || 'Sin club' }}</p>
+        </div>
+
+        <div class="badges">
+          <span>{{ player.position }}</span>
+          <span>{{ player.nationality }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination" *ngIf="players.length > 0">
+      <button (click)="previousPage()">Anterior</button>
+      <span>Página {{ currentPage }}</span>
+      <button (click)="nextPage()">Siguiente</button>
+    </div>
   </div>
 </div>

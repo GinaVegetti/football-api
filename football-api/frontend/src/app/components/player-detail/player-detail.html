@@ -1,4 +1,5 @@
 <app-navbar></app-navbar>
+
 <div class="detail-page">
   <button class="back-button" (click)="goBack()">
     ← Volver
@@ -14,6 +15,12 @@
     <p class="subtitle">
       {{ player.club }}
     </p>
+
+    <div class="badges">
+      <span>
+        {{ isFemalePlayer ? 'Fútbol femenino' : 'Fútbol masculino' }}
+      </span>
+    </div>
 
     <div class="info-grid">
       <div class="info-box">

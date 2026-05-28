@@ -43,6 +43,32 @@ export class PlayersController {
     return players.map((player) => new PlayerDto(player));
   }
 
+  @Get('female')
+  @HttpCode(HttpStatus.OK)
+  async getFemalePlayers(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+  ) {
+    return this.playersService.findFemalePlayers(
+      Number(page),
+      Number(limit),
+    );
+  }
+
+  @Get('female/:id')
+  @HttpCode(HttpStatus.OK)
+  async getFemalePlayerById(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    const player = await this.playersService.getFemalePlayerById(id);
+
+    if (!player) {
+      throw new NotFoundException(`Female player with ID ${id} not found.`);
+    }
+
+    return player;
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getPlayerById(

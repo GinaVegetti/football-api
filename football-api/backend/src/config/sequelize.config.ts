@@ -3,6 +3,7 @@
 import { SequelizeModuleOptions } from '@nestjs/sequelize';
 import * as dotenv from 'dotenv';
 import { PlayerModel } from 'src/modules/players/repositories/sequelize/player.model';
+import { FemalePlayerModel } from 'src/modules/players/repositories/sequelize/female-player.model';
 
 dotenv.config();
 
@@ -19,7 +20,7 @@ const sequelizeConfig: SequelizeModuleOptions = {
 
   database: process.env.DB_NAME || 'test',
 
-  models: [PlayerModel],
+  models: [PlayerModel, FemalePlayerModel],
 
   autoLoadModels: true,
 

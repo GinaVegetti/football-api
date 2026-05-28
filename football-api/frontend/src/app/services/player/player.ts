@@ -29,8 +29,18 @@ export class PlayerService {
     );
   }
 
+  getFemalePlayers(page = 1, limit = 10): Observable<Player[]> {
+    return this.http.get<Player[]>(
+      `${this.baseUrl}/female?page=${page}&limit=${limit}`,
+    );
+  }
+
   getPlayer(id: number): Observable<Player> {
     return this.http.get<Player>(`${this.baseUrl}/${id}`);
+  }
+
+  getFemalePlayer(id: number): Observable<Player> {
+    return this.http.get<Player>(`${this.baseUrl}/female/${id}`);
   }
 
   searchPlayers(name: string): Observable<Player[]> {
