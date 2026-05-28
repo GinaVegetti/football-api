@@ -6,7 +6,7 @@
 2. Clonar tu repositorio: 
    
    ```bash
-   git clone <URL_DE_TU_REPOSITORIO>
+   git clone https://github.com/GinaVegetti/football-api.git
    ```
 3. Navegar a la carpeta del proyecto:
     ```bash
