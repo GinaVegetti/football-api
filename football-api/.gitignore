@@ -3,3 +3,5 @@ backend/.env
 frontend/.env
 backend/*-filtered.csv
 *.csv
+docker/db/female_players_table.sql
+backend/*-filtered.csv
