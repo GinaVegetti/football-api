@@ -1,17 +1,49 @@
-<h2>Login</h2>
+<div class="login-page">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">⚽</div>
 
-<form (ngSubmit)="login()">
-  <div>
-    <label>Username</label>
-    <input type="text" [(ngModel)]="username" name="username" />
+      <div>
+        <h1>Football Players</h1>
+        <p>Accedé para consultar jugadores FIFA, filtros, detalles y estadísticas.</p>
+      </div>
+    </div>
+
+    <form class="login-form" (ngSubmit)="login()">
+      <div class="form-control">
+        <label>Usuario</label>
+        <input
+          type="text"
+          placeholder="Ingresá tu usuario"
+          [(ngModel)]="username"
+          name="username"
+          autocomplete="username"
+        />
+      </div>
+
+      <div class="form-control">
+        <label>Contraseña</label>
+        <input
+          type="password"
+          placeholder="Ingresá tu contraseña"
+          [(ngModel)]="password"
+          name="password"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <div class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit">
+        Iniciar sesión
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <span>Usuario de prueba:</span>
+      <strong>gina / 1234</strong>
+    </div>
   </div>
-
-  <div>
-    <label>Password</label>
-    <input type="password" [(ngModel)]="password" name="password" />
-  </div>
-
-  <button type="submit">Ingresar</button>
-</form>
-
-<p>{{ message }}</p>
+</div>

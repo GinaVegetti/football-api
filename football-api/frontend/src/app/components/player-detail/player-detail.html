@@ -1,65 +1,88 @@
 <app-navbar></app-navbar>
 
 <div class="detail-page">
-  <button class="back-button" (click)="goBack()">
-    ← Volver
-  </button>
+  <div class="actions">
+    <button class="back-button" (click)="goBack()">
+      ← Volver
+    </button>
 
-  <button
-    class="back-button"
-    *ngIf="player"
-    (click)="editPlayer()"
-  >
-    Editar jugador
-  </button>
+    <button
+      class="edit-button"
+      *ngIf="player"
+      (click)="editPlayer()"
+    >
+      Editar jugador
+    </button>
+  </div>
 
   <div class="detail-card" *ngIf="player">
-    <div class="rating">
-      {{ player.rating }}
-    </div>
+    <div class="top-section">
+      <div>
+        <div class="rating">
+          {{ player.rating }}
+        </div>
 
-    <h1>{{ player.name }}</h1>
+        <h1>{{ player.name }}</h1>
 
-    <p class="subtitle">
-      {{ player.club }}
-    </p>
+        <p class="subtitle">
+          {{ player.club || 'Sin club' }}
+        </p>
 
-    <div class="badges">
-      <span>
-        {{ isFemalePlayer ? 'Fútbol femenino' : 'Fútbol masculino' }}
-      </span>
-    </div>
-
-    <div class="info-grid">
-      <div class="info-box">
-        <span>Posición</span>
-        <strong>{{ player.position }}</strong>
-      </div>
-
-      <div class="info-box">
-        <span>Nacionalidad</span>
-        <strong>{{ player.nationality }}</strong>
-      </div>
-
-      <div class="info-box">
-        <span>Velocidad</span>
-        <strong>{{ player.speed }}</strong>
-      </div>
-
-      <div class="info-box">
-        <span>Tiro</span>
-        <strong>{{ player.shooting }}</strong>
-      </div>
-
-      <div class="info-box">
-        <span>Regate</span>
-        <strong>{{ player.dribbling }}</strong>
-      </div>
-
-      <div class="info-box">
-        <span>Pase</span>
-        <strong>{{ player.passing }}</strong>
+        <div class="badges">
+          <span>
+            {{ isFemalePlayer ? 'Fútbol femenino' : 'Fútbol masculino' }}
+          </span>
+          <span>{{ player.position }}</span>
+          <span>{{ player.nationality }}</span>
+        </div>
       </div>
     </div>
+
+    <div class="content-grid">
+      <div class="info-grid">
+        <div class="info-box">
+          <span>Posición</span>
+          <strong>{{ player.position }}</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Nacionalidad</span>
+          <strong>{{ player.nationality }}</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Velocidad</span>
+          <strong>{{ player.speed }}</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Tiro</span>
+          <strong>{{ player.shooting }}</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Regate</span>
+          <strong>{{ player.dribbling }}</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Pase</span>
+          <strong>{{ player.passing }}</strong>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Radar de skills</h2>
+        <p>Comparación visual de las habilidades principales del jugador.</p>
+
+        <div class="chart-container">
+          <canvas #skillsChart></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty" *ngIf="!player">
+    Cargando detalle del jugador...
   </div>
 </div>

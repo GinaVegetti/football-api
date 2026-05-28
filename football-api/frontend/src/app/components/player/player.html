@@ -4,7 +4,9 @@
   <div class="header">
     <div>
       <h1>Football Players</h1>
-      <p>Seleccioná un dataset para consultar jugadores masculinos o femeninos.</p>
+      <p>
+        Seleccioná un dataset y filtrá jugadores por datos principales o skills.
+      </p>
     </div>
   </div>
 
@@ -21,28 +23,108 @@
   </div>
 
   <div *ngIf="selectedGender">
-    <button class="secondary back-dataset" (click)="backToGenderSelection()">
-      Cambiar dataset
-    </button>
+    <div class="dataset-actions">
+      <button class="secondary back-dataset" (click)="backToGenderSelection()">
+        Cambiar dataset
+      </button>
+
+      <button class="secondary back-dataset" (click)="goToCreatePlayer()">
+        Crear jugador
+      </button>
+    </div>
 
     <h2 class="dataset-title">
       {{
-        selectedGender === 'male'
-          ? 'Jugadores masculinos'
-          : 'Jugadoras femeninas'
+        selectedGender === "male"
+          ? "Jugadores masculinos"
+          : "Jugadoras femeninas"
       }}
     </h2>
 
-    <div class="search-box">
+    <div class="search-box filters-box">
       <input
         type="text"
-        placeholder="Buscar jugador por nombre"
+        placeholder="Nombre"
         [(ngModel)]="searchTerm"
         (keyup.enter)="searchPlayers()"
       />
 
-      <button (click)="searchPlayers()">Buscar</button>
-      <button class="secondary" (click)="clearSearch()">Limpiar</button>
+      <input
+        type="text"
+        placeholder="Club"
+        [(ngModel)]="clubFilter"
+        (keyup.enter)="searchPlayers()"
+      />
+
+      <input
+        type="text"
+        placeholder="Posición"
+        [(ngModel)]="positionFilter"
+        (keyup.enter)="searchPlayers()"
+      />
+
+      <input
+        type="text"
+        placeholder="Nacionalidad"
+        [(ngModel)]="nationalityFilter"
+        (keyup.enter)="searchPlayers()"
+      />
+
+      <input
+        type="number"
+        placeholder="Velocidad mín."
+        [(ngModel)]="minSpeed"
+        min="0"
+        max="99"
+      />
+
+      <input
+        type="number"
+        placeholder="Tiro mín."
+        [(ngModel)]="minShooting"
+        min="0"
+        max="99"
+      />
+
+      <input
+        type="number"
+        placeholder="Regate mín."
+        [(ngModel)]="minDribbling"
+        min="0"
+        max="99"
+      />
+
+      <input
+        type="number"
+        placeholder="Pase mín."
+        [(ngModel)]="minPassing"
+        min="0"
+        max="99"
+      />
+
+      <button (click)="searchPlayers()">
+        Filtrar
+      </button>
+
+      <button class="secondary" (click)="clearSearch()">
+        Limpiar
+      </button>
+
+      <button
+        class="secondary"
+        (click)="downloadCsv()"
+        [disabled]="downloadingCsv"
+      >
+        {{ downloadingCsv ? "Descargando..." : "Descargar CSV" }}
+      </button>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
     </div>
 
     <div *ngIf="loading" class="loading">
@@ -55,28 +137,43 @@
 
     <div class="grid" *ngIf="!loading && players.length > 0">
       <div
-  class="player-card"
-  *ngFor="let player of players"
-  (click)="viewPlayer(player.id)"
->
-        <div class="rating">{{ player.rating }}</div>
+        class="player-card"
+        *ngFor="let player of players"
+        (click)="viewPlayer(player.id)"
+      >
+        <div class="rating">
+          {{ player.rating }}
+        </div>
 
         <div class="info">
           <h2>{{ player.name }}</h2>
-          <p>{{ player.club || 'Sin club' }}</p>
+          <p>{{ player.club || "Sin club" }}</p>
         </div>
 
         <div class="badges">
           <span>{{ player.position }}</span>
           <span>{{ player.nationality }}</span>
         </div>
+
+        <div class="skills-preview">
+          <span>VEL {{ player.speed }}</span>
+          <span>TIR {{ player.shooting }}</span>
+          <span>REG {{ player.dribbling }}</span>
+          <span>PAS {{ player.passing }}</span>
+        </div>
       </div>
     </div>
 
     <div class="pagination" *ngIf="players.length > 0">
-      <button (click)="previousPage()">Anterior</button>
+      <button (click)="previousPage()">
+        Anterior
+      </button>
+
       <span>Página {{ currentPage }}</span>
-      <button (click)="nextPage()">Siguiente</button>
+
+      <button (click)="nextPage()">
+        Siguiente
+      </button>
     </div>
   </div>
 </div>

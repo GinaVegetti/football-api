@@ -15,6 +15,18 @@ export interface Player {
   passing: number;
 }
 
+export interface CreatePlayer {
+  name: string;
+  club: string;
+  position: string;
+  nationality: string;
+  rating: number;
+  speed: number;
+  shooting: number;
+  dribbling: number;
+  passing: number;
+}
+
 export interface UpdatePlayer {
   name?: string;
   club?: string;
@@ -25,6 +37,19 @@ export interface UpdatePlayer {
   shooting?: number;
   dribbling?: number;
   passing?: number;
+}
+
+export interface PlayerFilters {
+  page?: number;
+  limit?: number;
+  name?: string;
+  club?: string;
+  position?: string;
+  nationality?: string;
+  minSpeed?: number;
+  minShooting?: number;
+  minDribbling?: number;
+  minPassing?: number;
 }
 
 @Injectable({
@@ -55,6 +80,14 @@ export class PlayerService {
     return this.http.get<Player>(`${this.baseUrl}/female/${id}`);
   }
 
+  createPlayer(player: CreatePlayer): Observable<Player> {
+    return this.http.post<Player>(this.baseUrl, player);
+  }
+
+  createFemalePlayer(player: CreatePlayer): Observable<Player> {
+    return this.http.post<Player>(`${this.baseUrl}/female`, player);
+  }
+
   updatePlayer(id: number, player: UpdatePlayer): Observable<Player> {
     return this.http.patch<Player>(`${this.baseUrl}/${id}`, player);
   }
@@ -63,9 +96,55 @@ export class PlayerService {
     return this.http.patch<Player>(`${this.baseUrl}/female/${id}`, player);
   }
 
+  filterPlayers(filters: PlayerFilters): Observable<Player[]> {
+    const params = this.buildParams(filters);
+
+    return this.http.get<Player[]>(
+      `${this.baseUrl}/filter?${params.toString()}`,
+    );
+  }
+
+  filterFemalePlayers(filters: PlayerFilters): Observable<Player[]> {
+    const params = this.buildParams(filters);
+
+    return this.http.get<Player[]>(
+      `${this.baseUrl}/female/filter?${params.toString()}`,
+    );
+  }
+
+  downloadPlayersCsv(filters: PlayerFilters): Observable<Blob> {
+    const params = this.buildParams(filters);
+
+    return this.http.get(
+      `${this.baseUrl}/export/csv?${params.toString()}`,
+      { responseType: 'blob' },
+    );
+  }
+
+  downloadFemalePlayersCsv(filters: PlayerFilters): Observable<Blob> {
+    const params = this.buildParams(filters);
+
+    return this.http.get(
+      `${this.baseUrl}/female/export/csv?${params.toString()}`,
+      { responseType: 'blob' },
+    );
+  }
+
   searchPlayers(name: string): Observable<Player[]> {
     return this.http.get<Player[]>(
       `${this.baseUrl}/search/by-name?name=${name}`,
     );
+  }
+
+  private buildParams(filters: PlayerFilters): URLSearchParams {
+    const params = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params.append(key, String(value));
+      }
+    });
+
+    return params;
   }
 }

@@ -10,8 +10,10 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import { Response } from 'express';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PlayersService } from './players.service';
@@ -36,6 +38,67 @@ export class PlayersController {
     );
 
     return players.map((player) => new PlayerDto(player));
+  }
+
+  @Get('filter')
+  @HttpCode(HttpStatus.OK)
+  async filterPlayers(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+    @Query('name') name?: string,
+    @Query('club') club?: string,
+    @Query('position') position?: string,
+    @Query('nationality') nationality?: string,
+    @Query('minSpeed') minSpeed?: string,
+    @Query('minShooting') minShooting?: string,
+    @Query('minDribbling') minDribbling?: string,
+    @Query('minPassing') minPassing?: string,
+  ) {
+    return this.playersService.filterPlayers({
+      page: Number(page),
+      limit: Number(limit),
+      name,
+      club,
+      position,
+      nationality,
+      minSpeed: minSpeed ? Number(minSpeed) : undefined,
+      minShooting: minShooting ? Number(minShooting) : undefined,
+      minDribbling: minDribbling ? Number(minDribbling) : undefined,
+      minPassing: minPassing ? Number(minPassing) : undefined,
+    });
+  }
+
+  @Get('export/csv')
+  @HttpCode(HttpStatus.OK)
+  async exportPlayersCsv(
+    @Res() res: Response,
+    @Query('name') name?: string,
+    @Query('club') club?: string,
+    @Query('position') position?: string,
+    @Query('nationality') nationality?: string,
+    @Query('minSpeed') minSpeed?: string,
+    @Query('minShooting') minShooting?: string,
+    @Query('minDribbling') minDribbling?: string,
+    @Query('minPassing') minPassing?: string,
+  ) {
+    const csv = await this.playersService.exportPlayersCsv({
+      name,
+      club,
+      position,
+      nationality,
+      minSpeed: minSpeed ? Number(minSpeed) : undefined,
+      minShooting: minShooting ? Number(minShooting) : undefined,
+      minDribbling: minDribbling ? Number(minDribbling) : undefined,
+      minPassing: minPassing ? Number(minPassing) : undefined,
+    });
+
+    res.header('Content-Type', 'text/csv; charset=utf-8');
+    res.header(
+      'Content-Disposition',
+      'attachment; filename="players-filtered.csv"',
+    );
+
+    return res.send('\uFEFF' + csv);
   }
 
   @Post()
@@ -65,6 +128,67 @@ export class PlayersController {
     @Query('limit') limit = '10',
   ) {
     return this.playersService.findFemalePlayers(Number(page), Number(limit));
+  }
+
+  @Get('female/filter')
+  @HttpCode(HttpStatus.OK)
+  async filterFemalePlayers(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+    @Query('name') name?: string,
+    @Query('club') club?: string,
+    @Query('position') position?: string,
+    @Query('nationality') nationality?: string,
+    @Query('minSpeed') minSpeed?: string,
+    @Query('minShooting') minShooting?: string,
+    @Query('minDribbling') minDribbling?: string,
+    @Query('minPassing') minPassing?: string,
+  ) {
+    return this.playersService.filterFemalePlayers({
+      page: Number(page),
+      limit: Number(limit),
+      name,
+      club,
+      position,
+      nationality,
+      minSpeed: minSpeed ? Number(minSpeed) : undefined,
+      minShooting: minShooting ? Number(minShooting) : undefined,
+      minDribbling: minDribbling ? Number(minDribbling) : undefined,
+      minPassing: minPassing ? Number(minPassing) : undefined,
+    });
+  }
+
+  @Get('female/export/csv')
+  @HttpCode(HttpStatus.OK)
+  async exportFemalePlayersCsv(
+    @Res() res: Response,
+    @Query('name') name?: string,
+    @Query('club') club?: string,
+    @Query('position') position?: string,
+    @Query('nationality') nationality?: string,
+    @Query('minSpeed') minSpeed?: string,
+    @Query('minShooting') minShooting?: string,
+    @Query('minDribbling') minDribbling?: string,
+    @Query('minPassing') minPassing?: string,
+  ) {
+    const csv = await this.playersService.exportFemalePlayersCsv({
+      name,
+      club,
+      position,
+      nationality,
+      minSpeed: minSpeed ? Number(minSpeed) : undefined,
+      minShooting: minShooting ? Number(minShooting) : undefined,
+      minDribbling: minDribbling ? Number(minDribbling) : undefined,
+      minPassing: minPassing ? Number(minPassing) : undefined,
+    });
+
+    res.header('Content-Type', 'text/csv; charset=utf-8');
+    res.header(
+      'Content-Disposition',
+      'attachment; filename="female-players-filtered.csv"',
+    );
+
+    return res.send('\uFEFF' + csv);
   }
 
   @Patch('female/:id')

@@ -1,33 +1,43 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../services/auth/auth';
 import { Router } from '@angular/router';
+
+import { AuthService } from '../../services/auth/auth';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class LoginComponent {
   username = '';
   password = '';
-  message = '';
+  errorMessage = '';
 
- constructor(
-  private authService: AuthService,
-  private router: Router,
-) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+  ) {}
 
-  login() {
+  login(): void {
+    this.errorMessage = '';
+
+    if (!this.username.trim() || !this.password.trim()) {
+      this.errorMessage = 'Ingresá usuario y contraseña.';
+      return;
+    }
+
     this.authService.login(this.username, this.password).subscribe({
-      next: () => {
-  this.message = 'Login exitoso';
-  this.router.navigate(['/players']);
-},
-      error: () => {
-        this.message = 'Credenciales inválidas';
+      next: (response) => {
+        localStorage.setItem('token', response.access_token);
+        this.router.navigate(['/players']);
+      },
+      error: (err) => {
+        console.error(err);
+        this.errorMessage = 'Usuario o contraseña incorrectos.';
       },
     });
   }

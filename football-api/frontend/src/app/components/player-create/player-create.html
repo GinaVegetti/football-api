@@ -1,0 +1,93 @@
+<app-navbar></app-navbar>
+
+<div class="create-page">
+  <div class="actions">
+    <button class="back-button" (click)="goBack()">
+      ← Volver
+    </button>
+
+    <button class="example-button" (click)="fillGinaExample()">
+      Cargar ejemplo Gina
+    </button>
+  </div>
+
+  <div class="create-card">
+    <h1>Crear jugador</h1>
+    <p>Creá un jugador o jugadora personalizada con sus datos principales y skills.</p>
+
+    <div *ngIf="errorMessage" class="error">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="createPlayer()">
+      <div class="form-grid">
+        <div class="form-control">
+          <label>Dataset</label>
+          <select formControlName="gender">
+            <option value="male">Jugadores masculinos</option>
+            <option value="female">Jugadoras femeninas</option>
+          </select>
+          <span *ngIf="hasError('gender')">Seleccioná un dataset.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Nombre</label>
+          <input type="text" formControlName="name" placeholder="Ej: Gina Vegetti" />
+          <span *ngIf="hasError('name')">El nombre es obligatorio.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Club</label>
+          <input type="text" formControlName="club" placeholder="Ej: Santex Academy W" />
+          <span *ngIf="hasError('club')">El club es obligatorio.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Posición</label>
+          <input type="text" formControlName="position" placeholder="Ej: CAM" />
+          <span *ngIf="hasError('position')">La posición es obligatoria.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Nacionalidad</label>
+          <input type="text" formControlName="nationality" placeholder="Ej: Argentina" />
+          <span *ngIf="hasError('nationality')">La nacionalidad es obligatoria.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Rating</label>
+          <input type="number" formControlName="rating" min="1" max="99" />
+          <span *ngIf="hasError('rating')">Debe estar entre 1 y 99.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Velocidad</label>
+          <input type="number" formControlName="speed" min="0" max="99" />
+          <span *ngIf="hasError('speed')">Debe estar entre 0 y 99.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Tiro</label>
+          <input type="number" formControlName="shooting" min="0" max="99" />
+          <span *ngIf="hasError('shooting')">Debe estar entre 0 y 99.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Regate</label>
+          <input type="number" formControlName="dribbling" min="0" max="99" />
+          <span *ngIf="hasError('dribbling')">Debe estar entre 0 y 99.</span>
+        </div>
+
+        <div class="form-control">
+          <label>Pase</label>
+          <input type="number" formControlName="passing" min="0" max="99" />
+          <span *ngIf="hasError('passing')">Debe estar entre 0 y 99.</span>
+        </div>
+      </div>
+
+      <button class="save-button" type="submit" [disabled]="saving">
+        {{ saving ? 'Creando...' : 'Crear jugador' }}
+      </button>
+    </form>
+  </div>
+</div>

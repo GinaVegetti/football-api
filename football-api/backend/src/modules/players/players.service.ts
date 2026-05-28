@@ -35,6 +35,386 @@ export class PlayersService {
     return this.playerRepository.findByName(name);
   }
 
+  private fixEncoding(value?: string): string {
+    if (!value) {
+      return '';
+    }
+
+    let fixed = value;
+
+    try {
+      fixed = Buffer.from(value, 'latin1').toString('utf8');
+    } catch {
+      fixed = value;
+    }
+
+    fixed = fixed
+      .replace(/Lionel Andrs Messi Cuccittini/g, 'Lionel Andrés Messi Cuccittini')
+      .replace(/Zlatan Ibrahimovi.*/g, 'Zlatan Ibrahimović')
+      .replace(/Ibrahimovi.*/g, 'Ibrahimović')
+      .replace(/Mesut\s*.zil/g, 'Mesut Özil')
+      .replace(/Mesut\s+zil/g, 'Mesut Özil')
+      .replace(/Mesut[\s\S]{1,3}zil/g, 'Mesut Özil')
+      .replace(/Ȍzil/g, 'Özil')
+      .replace(/�‡/g, 'ć')
+      .replace(/�/g, '')
+      .replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
+
+    return fixed;
+  }
+
+  private mapFilteredPlayer(player: any) {
+    return {
+      id: Number(player.id),
+      name: this.fixEncoding(player.name),
+      club: this.fixEncoding(player.club || 'Sin club'),
+      position: player.position || 'Unknown',
+      nationality: this.fixEncoding(player.nationality || 'Unknown'),
+      rating: Number(player.rating) || 0,
+      speed: Number(player.speed) || 0,
+      shooting: Number(player.shooting) || 0,
+      dribbling: Number(player.dribbling) || 0,
+      passing: Number(player.passing) || 0,
+    };
+  }
+
+  async filterPlayers(filters: {
+    page?: number;
+    limit?: number;
+    name?: string;
+    club?: string;
+    position?: string;
+    nationality?: string;
+    minSpeed?: number;
+    minShooting?: number;
+    minDribbling?: number;
+    minPassing?: number;
+  }) {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 10;
+    const offset = (page - 1) * limit;
+
+    const sequelize = this.playerModel.sequelize;
+
+    if (!sequelize) {
+      throw new Error('Sequelize instance not available');
+    }
+
+    const conditions: string[] = [];
+    const replacements: Record<string, string | number> = {
+      limit,
+      offset,
+    };
+
+    if (filters.name) {
+      conditions.push('long_name LIKE :name');
+      replacements.name = `%${filters.name}%`;
+    }
+
+    if (filters.club) {
+      conditions.push('club_name LIKE :club');
+      replacements.club = `%${filters.club}%`;
+    }
+
+    if (filters.position) {
+      conditions.push('player_positions LIKE :position');
+      replacements.position = `%${filters.position}%`;
+    }
+
+    if (filters.nationality) {
+      conditions.push('nationality_name LIKE :nationality');
+      replacements.nationality = `%${filters.nationality}%`;
+    }
+
+    if (filters.minSpeed !== undefined) {
+      conditions.push('COALESCE(pace, 0) >= :minSpeed');
+      replacements.minSpeed = filters.minSpeed;
+    }
+
+    if (filters.minShooting !== undefined) {
+      conditions.push('COALESCE(shooting, 0) >= :minShooting');
+      replacements.minShooting = filters.minShooting;
+    }
+
+    if (filters.minDribbling !== undefined) {
+      conditions.push('COALESCE(dribbling, 0) >= :minDribbling');
+      replacements.minDribbling = filters.minDribbling;
+    }
+
+    if (filters.minPassing !== undefined) {
+      conditions.push('COALESCE(passing, 0) >= :minPassing');
+      replacements.minPassing = filters.minPassing;
+    }
+
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const players = await sequelize.query(
+      `
+      WITH filtered_players AS (
+        SELECT
+          id,
+          CASE
+            WHEN long_name LIKE 'Lionel Andrs Messi%' THEN 'Lionel Andrés Messi Cuccittini'
+            WHEN long_name LIKE 'Lionel Andrés Messi%' THEN 'Lionel Andrés Messi Cuccittini'
+            WHEN long_name LIKE 'Zlatan Ibrahimovi%' THEN 'Zlatan Ibrahimović'
+            WHEN long_name LIKE 'Mesut%zil' THEN 'Mesut Özil'
+            ELSE long_name
+          END AS normalized_name,
+          club_name,
+          player_positions,
+          nationality_name,
+          overall,
+          pace,
+          shooting,
+          dribbling,
+          passing
+        FROM players
+        ${whereClause}
+      ),
+      ranked_players AS (
+        SELECT
+          *,
+          ROW_NUMBER() OVER (
+            PARTITION BY normalized_name
+            ORDER BY overall DESC, id ASC
+          ) AS row_number_player
+        FROM filtered_players
+      )
+      SELECT
+        id,
+        normalized_name AS name,
+        COALESCE(club_name, 'Sin club') AS club,
+        SUBSTRING_INDEX(player_positions, ',', 1) AS position,
+        COALESCE(nationality_name, 'Unknown') AS nationality,
+        overall AS rating,
+        COALESCE(pace, 0) AS speed,
+        COALESCE(shooting, 0) AS shooting,
+        COALESCE(dribbling, 0) AS dribbling,
+        COALESCE(passing, 0) AS passing
+      FROM ranked_players
+      WHERE row_number_player = 1
+      ORDER BY rating DESC, name ASC
+      LIMIT :limit OFFSET :offset
+      `,
+      {
+        replacements,
+        type: QueryTypes.SELECT,
+      },
+    );
+
+    return players.map((player) => this.mapFilteredPlayer(player));
+  }
+
+  async filterFemalePlayers(filters: {
+    page?: number;
+    limit?: number;
+    name?: string;
+    club?: string;
+    position?: string;
+    nationality?: string;
+    minSpeed?: number;
+    minShooting?: number;
+    minDribbling?: number;
+    minPassing?: number;
+  }) {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 10;
+    const offset = (page - 1) * limit;
+
+    const sequelize = this.femalePlayerModel.sequelize;
+
+    if (!sequelize) {
+      throw new Error('Sequelize instance not available');
+    }
+
+    const conditions: string[] = [];
+    const replacements: Record<string, string | number> = {
+      limit,
+      offset,
+    };
+
+    if (filters.name) {
+      conditions.push('long_name LIKE :name');
+      replacements.name = `%${filters.name}%`;
+    }
+
+    if (filters.club) {
+      conditions.push('club_name LIKE :club');
+      replacements.club = `%${filters.club}%`;
+    }
+
+    if (filters.position) {
+      conditions.push('player_positions LIKE :position');
+      replacements.position = `%${filters.position}%`;
+    }
+
+    if (filters.nationality) {
+      conditions.push('nationality_name LIKE :nationality');
+      replacements.nationality = `%${filters.nationality}%`;
+    }
+
+    if (filters.minSpeed !== undefined) {
+      conditions.push('COALESCE(pace, 0) >= :minSpeed');
+      replacements.minSpeed = filters.minSpeed;
+    }
+
+    if (filters.minShooting !== undefined) {
+      conditions.push('COALESCE(shooting, 0) >= :minShooting');
+      replacements.minShooting = filters.minShooting;
+    }
+
+    if (filters.minDribbling !== undefined) {
+      conditions.push('COALESCE(dribbling, 0) >= :minDribbling');
+      replacements.minDribbling = filters.minDribbling;
+    }
+
+    if (filters.minPassing !== undefined) {
+      conditions.push('COALESCE(passing, 0) >= :minPassing');
+      replacements.minPassing = filters.minPassing;
+    }
+
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const players = await sequelize.query(
+      `
+      WITH filtered_players AS (
+        SELECT
+          id,
+          long_name,
+          club_name,
+          player_positions,
+          nationality_name,
+          overall,
+          pace,
+          shooting,
+          dribbling,
+          passing
+        FROM female_players
+        ${whereClause}
+      ),
+      ranked_players AS (
+        SELECT
+          *,
+          ROW_NUMBER() OVER (
+            PARTITION BY long_name
+            ORDER BY overall DESC, id ASC
+          ) AS row_number_player
+        FROM filtered_players
+      )
+      SELECT
+        id,
+        long_name AS name,
+        COALESCE(club_name, 'Sin club') AS club,
+        SUBSTRING_INDEX(player_positions, ',', 1) AS position,
+        COALESCE(nationality_name, 'Unknown') AS nationality,
+        overall AS rating,
+        COALESCE(pace, 0) AS speed,
+        COALESCE(shooting, 0) AS shooting,
+        COALESCE(dribbling, 0) AS dribbling,
+        COALESCE(passing, 0) AS passing
+      FROM ranked_players
+      WHERE row_number_player = 1
+      ORDER BY rating DESC, name ASC
+      LIMIT :limit OFFSET :offset
+      `,
+      {
+        replacements,
+        type: QueryTypes.SELECT,
+      },
+    );
+
+    return players.map((player) => this.mapFilteredPlayer(player));
+  }
+
+  private escapeCsvValue(value: string | number | null | undefined): string {
+    const stringValue = String(value ?? '');
+
+    if (
+      stringValue.includes(',') ||
+      stringValue.includes('"') ||
+      stringValue.includes('\n')
+    ) {
+      return `"${stringValue.replace(/"/g, '""')}"`;
+    }
+
+    return stringValue;
+  }
+
+  generatePlayersCsv(players: any[]): string {
+    const headers = [
+      'ID',
+      'Nombre',
+      'Club',
+      'Posición',
+      'Nacionalidad',
+      'Rating',
+      'Velocidad',
+      'Tiro',
+      'Regate',
+      'Pase',
+    ];
+
+    const rows = players.map((player) => [
+      player.id,
+      player.name,
+      player.club,
+      player.position,
+      player.nationality,
+      player.rating,
+      player.speed,
+      player.shooting,
+      player.dribbling,
+      player.passing,
+    ]);
+
+    return [
+      headers.join(','),
+      ...rows.map((row) =>
+        row.map((value) => this.escapeCsvValue(value)).join(','),
+      ),
+    ].join('\n');
+  }
+
+  async exportPlayersCsv(filters: {
+    name?: string;
+    club?: string;
+    position?: string;
+    nationality?: string;
+    minSpeed?: number;
+    minShooting?: number;
+    minDribbling?: number;
+    minPassing?: number;
+  }) {
+    const players = await this.filterPlayers({
+      ...filters,
+      page: 1,
+      limit: 10000,
+    });
+
+    return this.generatePlayersCsv(players);
+  }
+
+  async exportFemalePlayersCsv(filters: {
+    name?: string;
+    club?: string;
+    position?: string;
+    nationality?: string;
+    minSpeed?: number;
+    minShooting?: number;
+    minDribbling?: number;
+    minPassing?: number;
+  }) {
+    const players = await this.filterFemalePlayers({
+      ...filters,
+      page: 1,
+      limit: 10000,
+    });
+
+    return this.generatePlayersCsv(players);
+  }
+
   async createPlayer(createPlayerDto: CreatePlayerDto) {
     const sequelize = this.playerModel.sequelize;
 
@@ -296,42 +676,10 @@ export class PlayersService {
   }
 
   async findFemalePlayers(page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-
-    const sequelize = this.femalePlayerModel.sequelize;
-
-    if (!sequelize) {
-      throw new Error('Sequelize instance not available');
-    }
-
-    const players = await sequelize.query(
-      `
-      SELECT
-        MIN(id) AS id,
-        long_name AS name,
-        COALESCE(MAX(club_name), 'Sin club') AS club,
-        SUBSTRING_INDEX(MAX(player_positions), ',', 1) AS position,
-        COALESCE(MAX(nationality_name), 'Unknown') AS nationality,
-        MAX(overall) AS rating,
-        COALESCE(MAX(pace), 0) AS speed,
-        COALESCE(MAX(shooting), 0) AS shooting,
-        COALESCE(MAX(dribbling), 0) AS dribbling,
-        COALESCE(MAX(passing), 0) AS passing
-      FROM female_players
-      GROUP BY long_name
-      ORDER BY rating DESC, name ASC
-      LIMIT :limit OFFSET :offset
-      `,
-      {
-        replacements: {
-          limit,
-          offset,
-        },
-        type: QueryTypes.SELECT,
-      },
-    );
-
-    return players;
+    return this.filterFemalePlayers({
+      page,
+      limit,
+    });
   }
 
   async getFemalePlayerById(id: number) {
