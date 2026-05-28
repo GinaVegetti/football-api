@@ -191,6 +191,24 @@ export class PlayersController {
     return res.send('\uFEFF' + csv);
   }
 
+  @Get('female/:id/timeline')
+  @HttpCode(HttpStatus.OK)
+  async getFemalePlayerTimeline(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('skill') skill = 'overall',
+  ) {
+    const timeline = await this.playersService.getFemalePlayerTimeline(
+      id,
+      skill,
+    );
+
+    if (!timeline) {
+      throw new NotFoundException(`Female player with ID ${id} not found.`);
+    }
+
+    return timeline;
+  }
+
   @Patch('female/:id')
   @HttpCode(HttpStatus.OK)
   async updateFemalePlayer(
@@ -210,6 +228,21 @@ export class PlayersController {
     }
 
     return player;
+  }
+
+  @Get(':id/timeline')
+  @HttpCode(HttpStatus.OK)
+  async getPlayerTimeline(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('skill') skill = 'overall',
+  ) {
+    const timeline = await this.playersService.getPlayerTimeline(id, skill);
+
+    if (!timeline) {
+      throw new NotFoundException(`Player with ID ${id} not found.`);
+    }
+
+    return timeline;
   }
 
   @Patch(':id')

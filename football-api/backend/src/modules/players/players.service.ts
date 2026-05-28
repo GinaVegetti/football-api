@@ -49,7 +49,10 @@ export class PlayersService {
     }
 
     fixed = fixed
-      .replace(/Lionel Andrs Messi Cuccittini/g, 'Lionel Andrés Messi Cuccittini')
+      .replace(
+        /Lionel Andrs Messi Cuccittini/g,
+        'Lionel Andrés Messi Cuccittini',
+      )
       .replace(/Zlatan Ibrahimovi.*/g, 'Zlatan Ibrahimović')
       .replace(/Ibrahimovi.*/g, 'Ibrahimović')
       .replace(/Mesut\s*.zil/g, 'Mesut Özil')
@@ -700,6 +703,110 @@ export class PlayersService {
       shooting: player.getDataValue('shooting') ?? 0,
       dribbling: player.getDataValue('dribbling') ?? 0,
       passing: player.getDataValue('passing') ?? 0,
+    };
+  }
+
+  private getTimelineSkillColumn(skill?: string): string {
+    const allowedSkills: Record<string, string> = {
+      overall: 'overall',
+      rating: 'overall',
+      pace: 'pace',
+      speed: 'pace',
+      shooting: 'shooting',
+      dribbling: 'dribbling',
+      passing: 'passing',
+    };
+
+    return allowedSkills[skill ?? 'overall'] ?? 'overall';
+  }
+
+  async getPlayerTimeline(id: number, skill = 'overall') {
+    const player = await this.playerModel.findByPk(id);
+
+    if (!player) {
+      return undefined;
+    }
+
+    const sequelize = this.playerModel.sequelize;
+
+    if (!sequelize) {
+      throw new Error('Sequelize instance not available');
+    }
+
+    const column = this.getTimelineSkillColumn(skill);
+
+    const timeline = await sequelize.query(
+      `
+      SELECT
+        fifa_version AS fifaVersion,
+        MAX(${column}) AS value
+      FROM players
+      WHERE long_name = :name
+        AND ${column} IS NOT NULL
+      GROUP BY fifa_version
+      ORDER BY fifa_version ASC
+      `,
+      {
+        replacements: {
+          name: player.longName,
+        },
+        type: QueryTypes.SELECT,
+      },
+    );
+
+    return {
+      playerId: player.id,
+      playerName: this.fixEncoding(player.longName),
+      skill: column,
+      timeline: (timeline as any[]).map((item) => ({
+        fifaVersion: item.fifaVersion,
+        value: Number(item.value) || 0,
+      })),
+    };
+  }
+
+  async getFemalePlayerTimeline(id: number, skill = 'overall') {
+    const player = await this.femalePlayerModel.findByPk(id);
+
+    if (!player) {
+      return undefined;
+    }
+
+    const sequelize = this.femalePlayerModel.sequelize;
+
+    if (!sequelize) {
+      throw new Error('Sequelize instance not available');
+    }
+
+    const column = this.getTimelineSkillColumn(skill);
+
+    const timeline = await sequelize.query(
+      `
+      SELECT
+        fifa_version AS fifaVersion,
+        MAX(${column}) AS value
+      FROM female_players
+      WHERE long_name = :name
+        AND ${column} IS NOT NULL
+      GROUP BY fifa_version
+      ORDER BY fifa_version ASC
+      `,
+      {
+        replacements: {
+          name: player.longName,
+        },
+        type: QueryTypes.SELECT,
+      },
+    );
+
+    return {
+      playerId: player.id,
+      playerName: player.longName,
+      skill: column,
+      timeline: (timeline as any[]).map((item) => ({
+        fifaVersion: item.fifaVersion,
+        value: Number(item.value) || 0,
+      })),
     };
   }
 }

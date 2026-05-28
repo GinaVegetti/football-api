@@ -79,6 +79,40 @@
           <canvas #skillsChart></canvas>
         </div>
       </div>
+
+      <div class="timeline-card">
+        <div class="timeline-header">
+          <div>
+            <h2>Línea de tiempo</h2>
+            <p>
+              Evolución histórica de una habilidad a lo largo de las versiones FIFA.
+            </p>
+          </div>
+
+          <select
+            [(ngModel)]="selectedTimelineSkill"
+            (change)="loadTimeline()"
+          >
+            <option value="overall">Rating</option>
+            <option value="pace">Velocidad</option>
+            <option value="shooting">Tiro</option>
+            <option value="dribbling">Regate</option>
+            <option value="passing">Pase</option>
+          </select>
+        </div>
+
+        <div *ngIf="loadingTimeline" class="timeline-message">
+          Cargando evolución histórica...
+        </div>
+
+        <div *ngIf="timelineError" class="timeline-error">
+          {{ timelineError }}
+        </div>
+
+        <div class="timeline-container" *ngIf="timeline && !timelineError">
+          <canvas #timelineChart></canvas>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -52,6 +52,18 @@ export interface PlayerFilters {
   minPassing?: number;
 }
 
+export interface PlayerTimelineItem {
+  fifaVersion: string;
+  value: number;
+}
+
+export interface PlayerTimeline {
+  playerId: number;
+  playerName: string;
+  skill: string;
+  timeline: PlayerTimelineItem[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -78,6 +90,21 @@ export class PlayerService {
 
   getFemalePlayer(id: number): Observable<Player> {
     return this.http.get<Player>(`${this.baseUrl}/female/${id}`);
+  }
+
+  getPlayerTimeline(id: number, skill: string): Observable<PlayerTimeline> {
+    return this.http.get<PlayerTimeline>(
+      `${this.baseUrl}/${id}/timeline?skill=${skill}`,
+    );
+  }
+
+  getFemalePlayerTimeline(
+    id: number,
+    skill: string,
+  ): Observable<PlayerTimeline> {
+    return this.http.get<PlayerTimeline>(
+      `${this.baseUrl}/female/${id}/timeline?skill=${skill}`,
+    );
   }
 
   createPlayer(player: CreatePlayer): Observable<Player> {
@@ -115,10 +142,9 @@ export class PlayerService {
   downloadPlayersCsv(filters: PlayerFilters): Observable<Blob> {
     const params = this.buildParams(filters);
 
-    return this.http.get(
-      `${this.baseUrl}/export/csv?${params.toString()}`,
-      { responseType: 'blob' },
-    );
+    return this.http.get(`${this.baseUrl}/export/csv?${params.toString()}`, {
+      responseType: 'blob',
+    });
   }
 
   downloadFemalePlayersCsv(filters: PlayerFilters): Observable<Blob> {
@@ -126,7 +152,9 @@ export class PlayerService {
 
     return this.http.get(
       `${this.baseUrl}/female/export/csv?${params.toString()}`,
-      { responseType: 'blob' },
+      {
+        responseType: 'blob',
+      },
     );
   }
 
